@@ -26,7 +26,7 @@ std::chrono::local_seconds parse_hh_mm(const std::string& date, std::chrono::yea
 
 std::chrono::month_day& parse_d_m(const std::string& date, std::chrono::month_day& result) {
   std::istringstream in(date);
-  in >> std::chrono::parse("%d.%m.", result);
+  in >> std::chrono::parse("%d.%m", result);
 
   if (!result.ok()) throw std::runtime_error("Date format error: " + date);
 
@@ -53,8 +53,32 @@ std::optional<std::chrono::local_seconds> workday::latest() const {
 }
 
 schedule marshal_schedule(const table& data) {
-  auto timeperiod_line = data.find_metadata("Aikaväli");
-  std::string timeperiod[] = {timeperiod_line[1], timeperiod_line[3]};
+  for (auto& header : data.headers) {
+  std::cout << header << std::endl;
+  }
+  std::cout << data.rows.size() << std::endl;
+  for (auto& row : data.rows) {
+  for (auto& column : row) {
+  for (auto& cell : column) {
+  std::cout << cell << std::endl;
+  }
+  std::cout << std::endl;
+  }
+  std::cout << std::endl;
+  }
+  std::cout << std::endl;
+  for (auto& metaline : data.metadata) {
+  for (auto& metadatum : metaline) {
+  std::cout << metadatum << std::endl;
+  }
+  }
+
+  auto timeperiod_match = data.match_metadata(std::regex("(\\d{1,2}\\.\\d{1,2}\\.\\d{4}) - (\\d{1,2}\\.\\d{1,2}\\.\\d{4})"));
+  if (timeperiod_match.size() < 1) exit(2);
+  std::string timeperiod[] = {timeperiod_match[1], timeperiod_match[2]};
+  //auto timeperiod_line = data.find_metadata("Aikaväli");
+  //if (timeperiod_line.size() < 4) exit(2);
+  //std::string timeperiod[] = {timeperiod_line[1], timeperiod_line[3]};
 
   schedule result(timeperiod[0], timeperiod[1]);
 
@@ -62,20 +86,20 @@ schedule marshal_schedule(const table& data) {
     std::chrono::year_month_day date;
     std::chrono::month_day unresolved_date;
     auto date_cell = row[0];
-    parse_d_m(date_cell[0], unresolved_date);
+    parse_d_m(date_cell[1], unresolved_date);
     date = std::chrono::year_month_day(result.begin.year(), unresolved_date.month(), unresolved_date.day());
     if (date < result.begin) date += std::chrono::years(1);
     workday& day = result.days[date];
     day.date = std::chrono::local_days(date);
 
-    if (row[1][0] == "VP" || row[1][0] == "Vapaapäivä") {
-      day.rest_reason = {row[1][0]};
+    if (row[2][1] == "VP" || row[2][1] == "Vapaapäivä") {
+      day.rest_reason = {row[2][1]};
     } else {
       shift shift;
-      for (auto& spec : row[1]) shift.spec += " " + spec;
+      for (auto& spec : row[3]) shift.spec += " " + spec;
       shift.spec = shift.spec.substr(1);
-      shift.start = parse_hh_mm(row[2][0], date);
-      shift.end = parse_hh_mm(row[2][2], date);
+      shift.start = parse_hh_mm(row[1][0], date);
+      shift.end = parse_hh_mm(row[1][2], date);
       day.shifts.push_back(shift);
     }
   }

@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include <regex>
 
 class header {
 public:
@@ -17,6 +18,7 @@ public:
   std::vector<std::vector<std::string>> metadata;
 
   std::vector<std::string> find_metadata(const std::string& key) const;
+  std::vector<std::string> match_metadata(const std::regex& re) const;
 };
 
 extern table parse_pdf(const std::string& file_path);

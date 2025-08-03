@@ -128,8 +128,14 @@ table parse_pdf(poppler::document& pdf) {
     }
 
     for (auto& line : lines) {
-      std::regex date("\\d{1,2}\\.\\d{1,2}\\.");
-      if (std::regex_match(line.second[0]->text().to_latin1(), date)) {
+      std::regex date("\\d{1,2}\\.\\d{1,2}");
+      bool match = false;
+      for (auto& text_box : line.second) {
+        if (std::regex_match(text_box->text().to_latin1(), date)) {
+          match = true;
+        }
+      }
+      if (match) {
         auto row_boxes = line.second;
         std::vector<std::vector<std::string>> row;
         for (auto& column : headers) {
@@ -140,8 +146,10 @@ table parse_pdf(poppler::document& pdf) {
             row_boxes.erase(row_boxes.begin());
           }
           row.push_back(cell);
+          for (auto& celltext : cell) std::cout << celltext << std::endl;
         }
         data.rows.push_back(row);
+        std::cout << std::endl;
       } else if (line.second[0]->bbox().y() > header_rect.top() && line.second[0]->bbox().y() < header_rect.bottom()) {
         continue;
       } else {
@@ -194,6 +202,26 @@ std::vector<std::string> table::find_metadata(const std::string& key) const {
     }
     std::cout << std::endl;
     */
+  }
+  return {};
+}
+
+std::vector<std::string> table::match_metadata(const std::regex& re) const {
+  for (auto& line : metadata) {
+    std::string full_line;
+    for (auto& segment : line) {
+      if (full_line.size() != 0) full_line += ' ';
+      full_line += segment;
+    }
+
+    std::smatch sm;
+    if (std::regex_search(full_line, sm, re)) {
+      std::vector<std::string> matches;
+      for (int i = 0; i < sm.size(); i++) {
+        matches.push_back(sm.str(i));
+      }
+      return matches;
+    }
   }
   return {};
 }
