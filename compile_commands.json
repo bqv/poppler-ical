@@ -1,0 +1,36 @@
+[
+  {
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++23",
+      "-ggdb",
+      "-c",
+      "main.cpp"
+    ],
+    "directory": "/home/frony/pdfscrape",
+    "file": "/home/frony/pdfscrape/main.cpp"
+  },
+  {
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++23",
+      "-ggdb",
+      "-c",
+      "-I/usr/include/poppler/cpp",
+      "pdf.cpp"
+    ],
+    "directory": "/home/frony/pdfscrape",
+    "file": "/home/frony/pdfscrape/pdf.cpp"
+  },
+  {
+    "arguments": [
+      "/usr/bin/g++",
+      "-std=c++23",
+      "-ggdb",
+      "-c",
+      "schedule.cpp"
+    ],
+    "directory": "/home/frony/pdfscrape",
+    "file": "/home/frony/pdfscrape/schedule.cpp"
+  }
+]
